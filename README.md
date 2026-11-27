@@ -4,6 +4,8 @@ An offline-first phone app for small makers who sell at markets and through shop
 
 Built by Kiwan Landreth-Smith (Wildflower Content Studio) for a handmade jewellery, candle and body care business in Trinidad and Tobago, where it runs the business day to day. This repository is a public copy with **completely made-up data**: the business "Driftwood Moon", its shops, customers, products, photos and figures are all invented.
 
+**Live demo: https://maker-sales-demo.pages.dev**
+
 <p>
   <img src="docs/screenshots/1-sell.png" width="200" alt="Sell: tap pieces to add them to a sale">
   <img src="docs/screenshots/3-buyer.png" width="200" alt="Buyer and payment, then a receipt by WhatsApp or email">
@@ -59,6 +61,8 @@ flowchart LR
 - **White label by design.** No business name, prefix, currency, shop or product type is in the code. Everything comes from [`Dashboard/config/app.config.json`](Dashboard/config/app.config.json) and the CSVs, so swapping the config and data produces the same app for another business. Features (costs, time, profit, gifts, shop reports) switch on and off in config.
 
 ## Try the demo
+
+**Live demo: https://maker-sales-demo.pages.dev** (best on a phone)
 
 The demo build loads the made-up records on first open and has a **Reset demo** button. Nothing you do leaves your browser. It is designed for a phone; on a laptop, narrow the window or use your browser's device view.
 

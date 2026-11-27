@@ -1,0 +1,12 @@
+code,name,meaning,active
+materials,Materials,"Wire, beads, stones, wax, oils, jars",Y
+tools,Tools,"Pliers, cutters, moulds, card reader, display stands, lights",Y
+subscriptions,Subscriptions,"Software, apps, phone plan, website, hosting",Y
+rent,Rent,Rent paid directly to a store or space (not rent the store already took off its sheet),Y
+market_fee,Market fees,Table or booth fee for a market or pop-up,Y
+packaging,Packaging,"Boxes, bags, cards, labels, gift boxes",Y
+transport,Transport,"Fuel, taxis, delivery costs",Y
+marketing,Marketing,"Ads, printing, photography, samples",Y
+card_fee,Card fees,Fees from our own card reader (store card fees are in store_deductions),Y
+admin,Admin,"Registration, bank charges",Y
+other,Other,Anything else (say what in the description),Y

@@ -1,0 +1,5 @@
+.DS_Store
+__pycache__/
+Dashboard/src/receipt-mvp/dist/
+Data/backups/
+Data/exchange/

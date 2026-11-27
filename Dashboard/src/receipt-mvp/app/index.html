@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#2b2420">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="format-detection" content="telephone=no">
+<title>Sales</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="app.css?v=__VERSION__">
+<link rel="stylesheet" href="theme.css?v=__VERSION__">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo-mark" aria-hidden="true"></span><span class="logo-word" role="img" id="brand"></span></div>
+  <div class="top-btns">
+    <button class="status quick" id="quick-time" type="button" aria-label="Log time" hidden>+ Time</button>
+    <button class="status" id="status" type="button" aria-label="Online status and backup"></button>
+  </div>
+</header>
+
+<main>
+  <!-- 1. Pick pieces -->
+  <section id="screen-pick" class="screen">
+    <button class="event" id="event-bar" type="button"></button>
+    <div class="search-row">
+      <input id="search" type="search" inputmode="search" placeholder="Search a number, serial or colour" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Search pieces">
+      <button type="button" class="view-toggle" id="view-toggle">List</button>
+    </div>
+    <p class="grid-note" id="grid-note" hidden></p>
+    <div class="chips" id="chips" role="tablist" aria-label="Filter by type"></div>
+    <div class="chip-move" id="chip-move" hidden></div>
+    <p class="sp-title" id="sp-title" hidden>Special Products in stock</p>
+    <div class="grid" id="grid"></div>
+    <div class="custom-card" id="custom-card" hidden></div>
+    <p class="empty" id="grid-empty" hidden>No pieces match. Clear the search to see everything.</p>
+  </section>
+
+  <!-- 2. Buyer and payment -->
+  <section id="screen-buyer" class="screen" hidden>
+    <div class="top-row">
+      <button class="back" type="button" data-go="pick">Back to pieces</button>
+      <button class="btn primary small" id="save-top" type="button">Save sale</button>
+    </div>
+    <h2>Buyer and payment</h2>
+    <ul class="lines" id="buyer-lines"></ul>
+    <div class="total-row"><span>Total</span><strong id="buyer-total"></strong></div>
+
+    <label class="field">
+      <span>Name</span>
+      <input id="buyer-name" type="text" autocomplete="off" autocapitalize="words" placeholder="Buyer's name" aria-describedby="name-suggest">
+    </label>
+    <div class="suggest" id="name-suggest" role="listbox" aria-label="Known customers" hidden></div>
+    <div class="field">
+      <span>Contact</span>
+      <div class="seg" role="group" aria-label="Contact type">
+        <button type="button" class="seg-btn on" data-contact="phone">Phone</button>
+        <button type="button" class="seg-btn" data-contact="email">Email</button>
+      </div>
+      <input id="buyer-contact" type="tel" inputmode="tel" autocomplete="off" placeholder="Phone number" aria-label="Phone or email">
+    </div>
+    <label class="field">
+      <span>Instagram <em>optional</em></span>
+      <div class="ig"><b aria-hidden="true">@</b><input id="buyer-ig" type="text" inputmode="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="ig-note"></div>
+      <small class="note" id="ig-note"></small>
+    </label>
+    <div class="field">
+      <span>Payment</span>
+      <div class="pay" id="pay" role="group" aria-label="Payment method"></div>
+    </div>
+    <p class="hint" id="buyer-hint" hidden></p>
+  </section>
+
+  <!-- 3. Receipt -->
+  <section id="screen-receipt" class="screen" hidden>
+    <div class="saved">
+      <div class="tick" aria-hidden="true">&#10003;</div>
+      <div><strong>Sale saved</strong><span id="receipt-id"></span></div>
+    </div>
+    <div class="receipt-card"><span class="logo-mark big" aria-hidden="true"></span><pre class="receipt" id="receipt-text"></pre></div>
+    <div class="actions">
+      <button class="btn primary" id="send-wa" type="button">Send by WhatsApp</button>
+      <button class="btn" id="send-email" type="button">Send by email</button>
+      <button class="btn" id="send-image" type="button">Save or share receipt image</button>
+      <p class="note-p" id="image-hint">WhatsApp copies the receipt image: in the chat, press and hold the message box and tap Paste to send it too. Email attaches the image (pick Mail; the address is copied for To).</p>
+      <button class="btn ghost" id="send-skip" type="button">Skip receipt, new sale</button>
+    </div>
+    <button class="link danger" id="undo-sale" type="button">Undo this sale</button>
+  </section>
+
+  <!-- Sales (v1.9): only selling. Range, totals, profit, receipts, pieces sold, buyers, customers -->
+  <section id="screen-sales" class="screen" hidden>
+    <h2 id="sales-heading">Sales</h2>
+    <div id="range-profit"></div>
+    <div id="sales-list"></div>
+    <div id="range-detail"></div>
+    <button class="fold-link" type="button" data-go="customers"><span>Customers</span><i>all buyers, search, edit</i></button>
+  </section>
+
+  <!-- More (v1.9): everything administrative. Backup, files, costs, market settings, app information -->
+  <section id="screen-more" class="screen" hidden>
+    <h2>Backup</h2>
+    <div class="export-card" id="export-card"></div>
+    <input type="file" id="open-file" accept=".json,application/json" hidden>
+    <div class="file-result" id="file-result" role="status" aria-live="polite" hidden></div>
+    <h2 id="more-costs-heading" hidden>Costs</h2>
+    <button class="btn stock-link" type="button" data-go="costs" id="costs-link" hidden>Costs<small>log a cost; this month's costs by category</small></button>
+    <div id="more-market">
+      <h2>Market</h2>
+      <label class="field">
+        <span>Event name</span>
+        <input id="set-event" type="text" autocomplete="off" autocapitalize="words" placeholder="For example Harvest pop-up">
+      </label>
+      <label class="field">
+        <span>Location</span>
+        <select id="set-location"></select>
+      </label>
+    </div>
+    <div class="about" id="about"></div>
+  </section>
+
+  <!-- Customers: list, details, edit -->
+  <section id="screen-customers" class="screen" hidden>
+    <button class="back" type="button" data-go="sales">Back to sales</button>
+    <h2>Customers</h2>
+    <div class="search-row"><input id="cust-search" type="search" placeholder="Search name, phone, email or Instagram" autocomplete="off" aria-label="Search customers"></div>
+    <button type="button" class="link" id="cust-add">+ Add a customer</button>
+    <ul class="lines cust-list" id="cust-list"></ul>
+    <p class="note-p" id="cust-note" hidden>* has received a gift.</p>
+  </section>
+
+  <!-- Stock: add pieces, take them out, bring them back, stock checks, deliveries -->
+  <section id="screen-stock" class="screen" hidden>
+    <h2>Stock</h2>
+    <div id="stock-body"></div>
+    <div id="stock-archive">
+      <h3 class="sub">Sold pieces and the archive</h3>
+      <div class="archive-card" id="archive-card"></div>
+    </div>
+  </section>
+
+  <!-- Costs and time (v1.7): log a cost, log hours, recent entries -->
+  <section id="screen-costs" class="screen" hidden>
+    <button class="back" type="button" data-go="more">Back to more</button>
+    <div id="costs-body"></div>
+  </section>
+
+  <!-- Archive: sold pieces hidden from the grid -->
+  <section id="screen-archive" class="screen" hidden>
+    <button class="back" type="button" data-go="stock">Back to stock</button>
+    <h2>Archive</h2>
+    <p class="note-p">Every piece no longer on sale and what happened to it. Tap or hold one for the details. Hold any piece on the grid for its details too.</p>
+    <ul class="lines" id="archive-list"></ul>
+  </section>
+</main>
+
+<!-- The four main pages (v1.9). Sell is home; the app opens on it. -->
+<nav class="tabs" id="tabs" aria-label="Main pages">
+  <button type="button" data-go="pick" data-tab="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16l-1.5 12h-13z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg><span>Sell</span></button>
+  <button type="button" data-go="sales" data-tab="sales"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg><span>Sales</span></button>
+  <button type="button" data-go="stock" data-tab="stock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8l9-5 9 5-9 5z"/><path d="M3 8v8l9 5 9-5V8"/></svg><span>Stock</span></button>
+  <button type="button" data-go="more" data-tab="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg><span>More</span><b class="tab-badge" id="more-badge" hidden></b></button>
+</nav>
+
+<footer class="bar" id="bar" hidden>
+  <div class="bar-info" id="bar-info"></div>
+  <button class="btn primary" id="bar-btn" type="button"></button>
+</footer>
+
+<div class="sheet" id="info" role="dialog" aria-modal="true" aria-label="Piece details" hidden><div class="sheet-card" id="info-card"></div></div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="data.js?v=__VERSION__"></script>
+<script src="hub.js?v=__VERSION__"></script>
+<script src="app.js?v=__VERSION__"></script>
+</body>
+</html>

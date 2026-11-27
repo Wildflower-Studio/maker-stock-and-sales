@@ -1,0 +1,151 @@
+{
+  "provider": {
+    "name": "Wildflower Content Studio Limited",
+    "short_name": "WCSL",
+    "credit": "Provided courtesy of Wildflower Content Studio Limited"
+  },
+  "business": {
+    "name": "Driftwood Moon",
+    "short_name": "DM",
+    "owner": "Ava Maker",
+    "currency": "TTD",
+    "contact": {
+      "name": "Ava Maker",
+      "phone": "868 555 0100",
+      "email": "hello@driftwoodmoon.example"
+    },
+    "instagram": "",
+    "owner_instagram": ""
+  },
+  "serials": {
+    "prefix": "DM",
+    "format": "{prefix}.{type}.{n}",
+    "types_file": "../Catalogue/types.csv"
+  },
+  "data": {
+    "catalogue": "../Catalogue/catalogue.csv",
+    "sets": "../Catalogue/sets.csv",
+    "stock_movements": "../Catalogue/stock_movements.csv",
+    "locations": "../Catalogue/locations.csv",
+    "materials": "../Catalogue/materials.csv",
+    "photos": "../Catalogue/photos/",
+    "intake": "../Catalogue/intake/",
+    "stockist_sales_monthly": "../Data/stockist_sales_monthly.csv",
+    "expenses": "../Data/expenses.csv",
+    "expense_categories": "../Data/expense_categories.csv",
+    "receipts": "../Data/receipts/",
+    "customers": "../Data/customers.csv"
+  },
+  "receipt_app": {
+    "app_name": "Driftwood Moon Sales",
+    "hosting": {
+      "home_url": "",
+      "cloudflare_project": "maker-sales-demo",
+      "test_branch": "test"
+    },
+    "phone_country_code": "1868",
+    "default_location": "Pop-up market",
+    "payment_methods": [
+      "cash",
+      "card",
+      "transfer"
+    ],
+    "handmade_line": "Every piece is handmade.",
+    "thank_you": "Thank you for supporting Driftwood Moon.",
+    "photo_width": 480,
+    "build_dir": "src/receipt-mvp/dist/",
+    "buyer_instagram_hint": "Add your insta handle and I'll follow you",
+    "brand": {
+      "mark": "brand/mark.png",
+      "wordmark": "brand/wordmark.png",
+      "colors": {
+        "bg": "#eef1ec",
+        "card": "#fbfcfa",
+        "ink": "#1f2d2b",
+        "muted": "#4f6662",
+        "line": "#d5ddd6",
+        "header": "#24484a",
+        "on_header": "#e7efe9",
+        "accent": "#b0603a",
+        "ok": "#4f7a52",
+        "sent_bg": "#dde8dc",
+        "sent_ink": "#3f6a43",
+        "unsent_bg": "#f4e0d3",
+        "unsent_ink": "#8c4826"
+      }
+    },
+    "custom_category": {
+      "code": "SP",
+      "name": "Special Product",
+      "placeholder": "For example one earring from a broken-up set"
+    },
+    "features": {
+      "costs": {
+        "enabled": true,
+        "materials_category": "materials",
+        "units": [
+          "pack",
+          "pcs",
+          "m",
+          "g",
+          "jar"
+        ]
+      },
+      "time_log": {
+        "enabled": true,
+        "activities": [
+          "Making",
+          "Markets",
+          "Sourcing",
+          "Social media and admin",
+          "Deliveries"
+        ],
+        "market_activity": "Markets",
+        "quick_hours": [
+          0.5,
+          1,
+          2,
+          3,
+          4,
+          6,
+          8
+        ],
+        "hourly_rate": null
+      },
+      "profit": {
+        "enabled": true
+      },
+      "gifts": {
+        "enabled": true,
+        "payment": "gift",
+        "recipient_tag": "Gift Recipient"
+      },
+      "store_reports": {
+        "enabled": true,
+        "categories": {
+          "jewellery": [
+            "ER",
+            "R",
+            "NC",
+            "BR",
+            "ST"
+          ],
+          "candles": [
+            "CD"
+          ],
+          "body_butter": [
+            "BB"
+          ]
+        }
+      }
+    },
+    "version": "1.13-demo",
+    "demo": {
+      "file": "demo.maker.json",
+      "note": "Demo with made-up data. Nothing you do here leaves this browser."
+    }
+  },
+  "design": {
+    "logos": "brand/"
+  }
+}

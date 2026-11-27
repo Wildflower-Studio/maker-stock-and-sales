@@ -1,0 +1,57 @@
+{
+  "protocol": "maker-exchange",
+  "version": 1,
+  "kind": "update",
+  "id": "UPD.LLM.20261203.k3f9qa",
+  "created_at": "2026-12-03T10:15:00-04:00",
+  "created_by": "llm",
+  "business": "DM",
+  "currency": "TTD",
+  "records": {
+    "store_reports": [
+      {
+        "id": "SR.SEAGRAPE.2026-11",
+        "store": "SEAGRAPE",
+        "month": "2026-11",
+        "covers": [
+          "2026-11"
+        ],
+        "report_rev": 1,
+        "name_on_sheet": "Driftwood Moon",
+        "gross": 2450,
+        "deductions": 612.5,
+        "net": 1837.5,
+        "categories": {
+          "jewellery": {
+            "amount": 2100,
+            "units": 12
+          },
+          "candles": {
+            "amount": 350,
+            "units": 3
+          },
+          "body_butter": {
+            "amount": 0,
+            "units": 0
+          }
+        },
+        "lines": [
+          {
+            "line": 1,
+            "serial": "DM.ER.14",
+            "description": null,
+            "price": 165
+          },
+          {
+            "line": 2,
+            "serial": null,
+            "description": "Gold hoops, no code on sheet",
+            "price": 150
+          }
+        ],
+        "source_file": null,
+        "notes": "Example only. 25% commission. Lines show 2 of the 15 units sold; the sheet itemised only these."
+      }
+    ]
+  }
+}

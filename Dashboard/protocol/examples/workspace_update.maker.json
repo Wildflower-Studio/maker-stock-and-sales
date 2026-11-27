@@ -1,0 +1,61 @@
+{
+  "protocol": "maker-exchange",
+  "version": 1,
+  "kind": "update",
+  "id": "UPD.WS.20261126.a81kd2",
+  "created_at": "2026-11-26T14:00:00-04:00",
+  "created_by": "workspace",
+  "business": "DM",
+  "currency": "TTD",
+  "based_on": {
+    "backup": "BAK.20261124.1830.p2x7mk",
+    "rev": 418
+  },
+  "records": {
+    "pieces": [
+      {
+        "ref": "new:piece:1",
+        "type": "ER",
+        "name": "Gold and amber drop earrings",
+        "price": 180,
+        "status": "active",
+        "date_created": "2026-11-26",
+        "photo": "new:file:1",
+        "photo_stamped": false,
+        "materials": "gold wire; amber glass"
+      }
+    ],
+    "movements": [
+      {
+        "ref": "new:movement:1",
+        "date": "2026-11-26",
+        "date_precision": "day",
+        "serial": "new:piece:1",
+        "kind": "made",
+        "location": "STUDIO",
+        "voided": false
+      },
+      {
+        "id": "MV.88",
+        "voided": true,
+        "notes": "Example only: logged twice"
+      }
+    ],
+    "sales": [
+      {
+        "id": "R.2026.11.21.5",
+        "payment": "transfer",
+        "notes": "Example only: logged as card by mistake"
+      }
+    ]
+  },
+  "files": [
+    {
+      "ref": "new:file:1",
+      "media_type": "image/jpeg",
+      "name": "amber-drops.jpg",
+      "sha256": "0000000000000000000000000000000000000000000000000000000000000000",
+      "data": "/9j/"
+    }
+  ]
+}

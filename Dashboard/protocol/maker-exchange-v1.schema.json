@@ -1,0 +1,1756 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "maker-exchange-v1.schema.json",
+  "title": "Maker Data Exchange Protocol, version 1",
+  "description": "Envelope and record shapes for Maker backup, update and restore files. Rules a schema cannot express (conflicts, refs resolving, totals, store report placement, who may change what) are in ../PROTOCOL.md. x-required-when-new lists the fields a new record (or any record in a backup) must give. Money: at most 2 decimal places, checked by the reader (JSON Schema's multipleOf misjudges cents because of floating point).",
+  "type": "object",
+  "required": [
+    "protocol",
+    "version",
+    "kind",
+    "id",
+    "created_at",
+    "created_by",
+    "business",
+    "currency",
+    "records"
+  ],
+  "properties": {
+    "protocol": {
+      "const": "maker-exchange"
+    },
+    "version": {
+      "const": 1
+    },
+    "kind": {
+      "enum": [
+        "backup",
+        "update",
+        "restore"
+      ]
+    },
+    "purpose": {
+      "const": "seed"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^(BAK\\.\\d{8}\\.\\d{4}|UPD\\.(WS|LLM)\\.\\d{8}|RST\\.\\d{8})\\.[a-z0-9]{6}$"
+    },
+    "created_at": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?([+-]\\d{2}:\\d{2}|Z)$"
+    },
+    "created_by": {
+      "enum": [
+        "phone",
+        "workspace",
+        "llm"
+      ]
+    },
+    "business": {
+      "type": "string"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "rev": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "based_on": {
+      "type": "object",
+      "required": [
+        "backup",
+        "rev"
+      ],
+      "properties": {
+        "backup": {
+          "type": "string",
+          "pattern": "^BAK\\."
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "records": {
+      "type": "object",
+      "properties": {
+        "types": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/type"
+          }
+        },
+        "locations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/location"
+          }
+        },
+        "pieces": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/piece"
+          }
+        },
+        "movements": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/movement"
+          }
+        },
+        "sales": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/sale"
+          }
+        },
+        "customers": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/customer"
+          }
+        },
+        "deliveries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/delivery"
+          }
+        },
+        "stock_checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stock_check"
+          }
+        },
+        "store_reports": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/store_report"
+          }
+        },
+        "cost_categories": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cost_category"
+          }
+        },
+        "costs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cost"
+          }
+        },
+        "time_entries": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/time_entry"
+          }
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/file"
+      }
+    },
+    "settings": {
+      "type": "object"
+    },
+    "counters": {
+      "type": "object"
+    },
+    "floors": {
+      "type": "object"
+    },
+    "applied_updates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "fingerprint",
+          "applied_at",
+          "rev"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "fingerprint": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "applied_at": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?([+-]\\d{2}:\\d{2}|Z)$"
+          },
+          "rev": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "refs": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "backup",
+              "restore"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "rev",
+          "counters",
+          "floors",
+          "applied_updates",
+          "settings"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "created_by": {
+            "const": "llm"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "kind": {
+            "const": "update"
+          },
+          "records": {
+            "propertyNames": {
+              "const": "store_reports"
+            }
+          }
+        },
+        "not": {
+          "required": [
+            "based_on"
+          ]
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "backup"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "created_by": {
+            "const": "phone"
+          }
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "type": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "active": {
+          "type": "boolean"
+        }
+      },
+      "x-required-when-new": [
+        "code",
+        "name",
+        "active"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "code"
+          ]
+        },
+        {
+          "required": [
+            "ref"
+          ]
+        }
+      ]
+    },
+    "location": {
+      "type": "object",
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "store",
+            "market",
+            "studio",
+            "online"
+          ]
+        },
+        "terms": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "contact": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "commission_pct": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100,
+          "description": "Shop's commission as a percentage (from v1.13)."
+        },
+        "rent": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Monthly rent the shop takes from the payout (from v1.13)."
+        }
+      },
+      "x-required-when-new": [
+        "code",
+        "name",
+        "kind",
+        "active"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "code"
+          ]
+        },
+        {
+          "required": [
+            "ref"
+          ]
+        }
+      ]
+    },
+    "piece": {
+      "type": "object",
+      "properties": {
+        "serial": {
+          "type": "string",
+          "pattern": "^[A-Z]+\\.[A-Z]+\\.\\d+$"
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "type": {
+          "type": "string",
+          "not": {
+            "enum": [
+              "WP"
+            ]
+          }
+        },
+        "name": {
+          "type": "string"
+        },
+        "price": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "status": {
+          "enum": [
+            "active",
+            "split",
+            "retired"
+          ]
+        },
+        "design": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "collection": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "materials": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "recipe": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "one_of_a_kind": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "set_serial": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]+\\.[A-Z]+\\.\\d+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "components": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "date_created": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "photo": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^F\\.\\d+$"
+            },
+            {
+              "type": "string",
+              "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "photo_stamped": {
+          "type": "boolean"
+        }
+      },
+      "x-required-when-new": [
+        "type",
+        "name",
+        "price",
+        "status",
+        "date_created",
+        "photo_stamped"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "serial"
+          ]
+        },
+        {
+          "required": [
+            "ref"
+          ]
+        }
+      ]
+    },
+    "movement": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^MV\\.\\d+$"
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "date_precision": {
+          "enum": [
+            "day",
+            "month"
+          ]
+        },
+        "serial": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Z]+\\.[A-Z]+\\.\\d+$"
+            },
+            {
+              "type": "string",
+              "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+            }
+          ]
+        },
+        "kind": {
+          "enum": [
+            "made",
+            "to_store",
+            "sold",
+            "returned",
+            "gifted",
+            "damaged"
+          ]
+        },
+        "location": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "price": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "customer_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^C\\.\\d+$"
+            },
+            {
+              "type": "string",
+              "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "delivery_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^DEL\\.\\d{4}\\.\\d{2}\\.\\d{2}\\.[A-Z0-9_]+(\\.\\d+)?$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "anyOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "object",
+              "required": [
+                "type"
+              ],
+              "properties": {
+                "type": {
+                  "enum": [
+                    "sale",
+                    "delivery",
+                    "store_report"
+                  ]
+                },
+                "line": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "pattern": "^R\\.\\d{4}\\.\\d{2}\\.\\d{2}\\.\\d+#\\d+$"
+                    },
+                    {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  ]
+                },
+                "id": {
+                  "type": "string"
+                },
+                "report_rev": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "voided": {
+          "type": "boolean"
+        },
+        "voided_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?([+-]\\d{2}:\\d{2}|Z)$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "x-required-when-new": [
+        "date",
+        "date_precision",
+        "serial",
+        "kind",
+        "location",
+        "voided"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "required": [
+            "ref"
+          ]
+        }
+      ]
+    },
+    "sale_line": {
+      "type": "object",
+      "required": [
+        "id",
+        "serial",
+        "description",
+        "price",
+        "voided"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^R\\.\\d{4}\\.\\d{2}\\.\\d{2}\\.\\d+#\\d+$"
+        },
+        "serial": {
+          "type": "string",
+          "pattern": "^[A-Z]+\\.[A-Z]+\\.\\d+$"
+        },
+        "description": {
+          "type": "string"
+        },
+        "price": {
+          "type": "number",
+          "minimum": 0
+        },
+        "list_price": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "photo": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^F\\.\\d+$"
+            },
+            {
+              "type": "string",
+              "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "voided": {
+          "type": "boolean"
+        },
+        "voided_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?([+-]\\d{2}:\\d{2}|Z)$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "sale": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^R\\.\\d{4}\\.\\d{2}\\.\\d{2}\\.\\d+$"
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "time": {
+          "type": "string",
+          "pattern": "^\\d{2}:\\d{2}$"
+        },
+        "location": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "event": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "customer_id": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^C\\.\\d+$"
+            },
+            {
+              "type": "string",
+              "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "buyer": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "phone": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "email": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "instagram": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        },
+        "payment": {
+          "enum": [
+            "cash",
+            "card",
+            "transfer",
+            "gift"
+          ]
+        },
+        "lines": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sale_line"
+          }
+        },
+        "total": {
+          "type": "number",
+          "minimum": 0
+        },
+        "receipt": {
+          "type": "object",
+          "required": [
+            "sent"
+          ],
+          "properties": {
+            "channel": {
+              "enum": [
+                "whatsapp",
+                "email",
+                "image",
+                null
+              ]
+            },
+            "sent": {
+              "type": "boolean"
+            },
+            "sent_at": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?([+-]\\d{2}:\\d{2}|Z)$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "voided": {
+          "type": "boolean"
+        },
+        "voided_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?([+-]\\d{2}:\\d{2}|Z)$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?([+-]\\d{2}:\\d{2}|Z)$"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "x-required-when-new": [
+        "date",
+        "time",
+        "location",
+        "buyer",
+        "payment",
+        "lines",
+        "total",
+        "receipt",
+        "voided",
+        "created_at"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "required": [
+            "ref"
+          ]
+        }
+      ]
+    },
+    "customer": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^C\\.\\d+$"
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "phone": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "email": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "instagram": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "first_seen": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "source": {
+          "enum": [
+            "market",
+            "gift",
+            "store",
+            "online",
+            "other"
+          ]
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "crm_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "merged_into": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^C\\.\\d+$"
+            },
+            {
+              "type": "string",
+              "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "x-required-when-new": [
+        "first_seen",
+        "source",
+        "tags"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "required": [
+            "ref"
+          ]
+        }
+      ]
+    },
+    "delivery": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^DEL\\.\\d{4}\\.\\d{2}\\.\\d{2}\\.[A-Z0-9_]+(\\.\\d+)?$"
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "location": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "serials": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[A-Z]+\\.[A-Z]+\\.\\d+$"
+              },
+              {
+                "type": "string",
+                "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+              }
+            ]
+          }
+        },
+        "signed_file": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^F\\.\\d+$"
+            },
+            {
+              "type": "string",
+              "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "voided": {
+          "type": "boolean"
+        },
+        "status": {
+          "enum": [
+            "open",
+            "closed",
+            null
+          ],
+          "description": "v1.8. open until the user closes it; missing means closed (deliveries before v1.8)"
+        },
+        "closed_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?([+-]\\d{2}:\\d{2}|Z)$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "x-required-when-new": [
+        "date",
+        "location",
+        "serials",
+        "voided"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "required": [
+            "ref"
+          ]
+        }
+      ]
+    },
+    "stock_check": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^SC\\.\\d+$"
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "location": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "found": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]+\\.[A-Z]+\\.\\d+$"
+          }
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]+\\.[A-Z]+\\.\\d+$"
+          }
+        },
+        "unexpected": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Z]+\\.[A-Z]+\\.\\d+$"
+          }
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "x-required-when-new": [
+        "date",
+        "location",
+        "found",
+        "missing",
+        "unexpected"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "required": [
+            "ref"
+          ]
+        }
+      ]
+    },
+    "store_report": {
+      "type": "object",
+      "required": [
+        "id",
+        "store",
+        "month",
+        "covers",
+        "report_rev",
+        "gross",
+        "deductions",
+        "net",
+        "categories",
+        "lines"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^SR\\.[A-Z0-9_]+\\.\\d{4}-\\d{2}$"
+        },
+        "store": {
+          "type": "string",
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "month": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}$"
+        },
+        "covers": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^\\d{4}-\\d{2}$"
+          }
+        },
+        "report_rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name_on_sheet": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "gross": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "deductions": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "net": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "categories": {
+          "type": "object",
+          "properties": {
+            "jewellery": {
+              "type": "object",
+              "required": [
+                "amount",
+                "units"
+              ],
+              "properties": {
+                "amount": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "units": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              }
+            },
+            "candles": {
+              "type": "object",
+              "required": [
+                "amount",
+                "units"
+              ],
+              "properties": {
+                "amount": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "units": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              }
+            },
+            "body_butter": {
+              "type": "object",
+              "required": [
+                "amount",
+                "units"
+              ],
+              "properties": {
+                "amount": {
+                  "type": [
+                    "number",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "units": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                }
+              }
+            }
+          },
+          "required": [
+            "jewellery",
+            "candles",
+            "body_butter"
+          ]
+        },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "line",
+              "price"
+            ],
+            "properties": {
+              "line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "serial": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "pattern": "^[A-Z]+\\.[A-Z]+\\.\\d+$"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "description": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "price": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            },
+            "anyOf": [
+              {
+                "required": [
+                  "serial"
+                ],
+                "properties": {
+                  "serial": {
+                    "type": "string",
+                    "pattern": "^[A-Z]+\\.[A-Z]+\\.\\d+$"
+                  }
+                }
+              },
+              {
+                "required": [
+                  "description"
+                ],
+                "properties": {
+                  "description": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "source_file": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^F\\.\\d+$"
+            },
+            {
+              "type": "string",
+              "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "report_date": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "format": "date",
+          "description": "The day on the shop's sheet, or the day it came in (from v1.13). The month stays the key; sold movements stay dated at its end."
+        },
+        "entered_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "When this revision was typed in (from v1.13)."
+        }
+      }
+    },
+    "file": {
+      "type": "object",
+      "required": [
+        "media_type",
+        "sha256",
+        "data"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "required": [
+            "ref"
+          ]
+        }
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^F\\.\\d+$"
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+        },
+        "media_type": {
+          "enum": [
+            "image/jpeg",
+            "image/png",
+            "application/pdf"
+          ]
+        },
+        "name": {
+          "type": "string"
+        },
+        "sha256": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        },
+        "data": {
+          "type": "string",
+          "contentEncoding": "base64"
+        }
+      }
+    },
+    "cost_category": {
+      "type": "object",
+      "description": "v1.7. A business's own cost categories (Materials, Tools, Subscriptions, Rent...), keyed by code. Starting values come from Data/expense_categories.csv.",
+      "properties": {
+        "code": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "active": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "code"
+      ],
+      "x-required-when-new": [
+        "code",
+        "name",
+        "active"
+      ]
+    },
+    "cost": {
+      "type": "object",
+      "description": "v1.7. One cost paid (EX.<n>). The materials category (config features.costs.materials_category) is mirrored to Catalogue/materials.csv, the rest to Data/expenses.csv.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^EX\\.\\d+$"
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "category": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9_]*$"
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "amount": {
+          "type": "number",
+          "minimum": 0
+        },
+        "qty": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "location": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z][A-Z0-9_]*$"
+        },
+        "event": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "paid_to": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "receipt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(F\\.\\d+|new:[a-z_]+:[A-Za-z0-9_-]+)$"
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "voided": {
+          "type": "boolean"
+        },
+        "voided_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?([+-]\\d{2}:\\d{2}|Z)$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?([+-]\\d{2}:\\d{2}|Z)$"
+        },
+        "supplier_contact": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "description": "How to reach the supplier (from v1.13)."
+        }
+      },
+      "x-required-when-new": [
+        "date",
+        "category",
+        "amount",
+        "voided"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "required": [
+            "ref"
+          ]
+        }
+      ]
+    },
+    "time_entry": {
+      "type": "object",
+      "description": "v1.7. Hours worked (TL.<n>), logged as hours only; a rate in config (features.time_log.hourly_rate) may value them, never stored here.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^TL\\.\\d+$"
+        },
+        "ref": {
+          "type": "string",
+          "pattern": "^new:[a-z_]+:[A-Za-z0-9_-]+$"
+        },
+        "rev": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "hours": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 24
+        },
+        "activity": {
+          "type": "string",
+          "minLength": 1
+        },
+        "event": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "notes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "voided": {
+          "type": "boolean"
+        },
+        "voided_at": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?([+-]\\d{2}:\\d{2}|Z)$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "created_at": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}(:\\d{2}(\\.\\d+)?)?([+-]\\d{2}:\\d{2}|Z)$"
+        }
+      },
+      "x-required-when-new": [
+        "date",
+        "hours",
+        "activity",
+        "voided"
+      ],
+      "anyOf": [
+        {
+          "required": [
+            "id"
+          ]
+        },
+        {
+          "required": [
+            "ref"
+          ]
+        }
+      ]
+    }
+  }
+}

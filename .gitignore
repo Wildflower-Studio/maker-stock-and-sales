@@ -3,3 +3,4 @@ __pycache__/
 Dashboard/src/receipt-mvp/dist/
 Data/backups/
 Data/exchange/
+.wrangler/
